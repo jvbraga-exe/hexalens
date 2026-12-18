@@ -2,7 +2,7 @@
 
 Uma API para fazer perguntas sobre um texto usando Gemini. O projeto mostra uma arquitetura de portas e adaptadores com FastAPI, respostas estruturadas, ferramentas e streaming.
 
-**Ainda é um protótipo.** Você envia o contexto junto com a pergunta. Não há upload de arquivos, busca em documentos ou banco de dados.
+**Ainda é um protótipo.** Você envia o contexto junto com a pergunta.
 
 ## O que dá para fazer
 
