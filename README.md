@@ -2,7 +2,7 @@
 
 Uma API para fazer perguntas sobre um texto usando Gemini. O projeto mostra uma arquitetura de portas e adaptadores com FastAPI, respostas estruturadas, ferramentas locais, integração MCP e streaming.
 
-**Ainda é um protótipo.** Em `/ask`, você envia o contexto junto com a pergunta. A rota `/mcp` consulta um servidor externo.
+**Ainda é um protótipo.** Em `/ask`, você envia o contexto junto com a pergunta. A integração MCP já é usada pela rota `/mcp`, que consulta o servidor [hexalens-mcp](https://github.com/jvbraga-exe/hexalens-mcp).
 
 ## O que dá para fazer
 
@@ -10,7 +10,7 @@ Uma API para fazer perguntas sobre um texto usando Gemini. O projeto mostra uma 
 | --- | --- |
 | `POST /api/v1/llm/ask` | Responde a uma pergunta com base no contexto enviado. |
 | `POST /api/v1/llm/tools` | Deixa o modelo consultar o status de um documento de exemplo. |
-| `POST /api/v1/llm/mcp` | Permite ao agente usar a ferramenta `consultar_processo` de um servidor MCP externo. |
+| `POST /api/v1/llm/mcp` | Usa `consultar_processo` do `hexalens-mcp` para responder sobre um processo. |
 | `POST /api/v1/llm/stream` | Envia a resposta aos poucos, em linhas JSON. |
 | `GET /health` | Confirma que a API está no ar. Não testa o Gemini. |
 
@@ -28,7 +28,7 @@ Ative com `.\.venv\Scripts\Activate.ps1` no PowerShell ou `source .venv/bin/acti
 python -m pip install -r requirements.txt
 ```
 
-Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY`. Se o modelo padrão não estiver disponível na sua conta, ajuste `GEMINI_MODEL` no mesmo arquivo. Para usar `/mcp`, configure também `MCP_URL` e `MCP_SERVICE_TOKEN` com os dados do servidor MCP.
+Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY`. Se o modelo padrão não estiver disponível na sua conta, ajuste `GEMINI_MODEL` no mesmo arquivo. Para usar `/mcp`, rode o [hexalens-mcp](https://github.com/jvbraga-exe/hexalens-mcp) em outro terminal e configure aqui o mesmo `MCP_SERVICE_TOKEN` usado por ele. O `MCP_URL` padrão já aponta para o endereço local desse servidor.
 
 ```bash
 python -m uvicorn main:app --reload
@@ -41,13 +41,13 @@ Abra `http://127.0.0.1:8000/docs` para testar pela interface do FastAPI. O `.env
 | `GEMINI_API_KEY` | Obrigatória | Chave da API do Gemini. |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo usado nas chamadas. |
 | `HTTP_TIMEOUT` | `10` | Tempo limite por chamada, em segundos. |
-| `MCP_URL` | `http://localhost:8001/mcp` | Endereço do servidor MCP externo. |
+| `MCP_URL` | `http://localhost:8001/mcp` | Endereço do `hexalens-mcp`. |
 | `MCP_SERVICE_TOKEN` | Não definido | Token enviado pelo cliente ao servidor MCP; obrigatório para usar `/mcp`. |
 | `MCP_MODEL_CALL_LIMIT` | `4` | Máximo de chamadas ao modelo por execução do agente MCP. |
 
 O adaptador ativo configura até três tentativas para chamadas ao provedor.
 
-As dependências da integração MCP estão declaradas em `requirements.txt`. Para ativar a rota, descomente e preencha `MCP_SERVICE_TOKEN` no `.env` e disponibilize o servidor indicado por `MCP_URL`.
+As dependências da integração MCP estão em `requirements.txt`.
 
 ## Exemplos rápidos
 
@@ -81,7 +81,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/llm/mcp \
   -d '{"question":"Qual é o andamento do processo 123?"}'
 ```
 
-O servidor MCP precisa estar acessível em `MCP_URL`, aceitar o token `MCP_SERVICE_TOKEN` e oferecer a ferramenta `consultar_processo`. O adaptador lista as ferramentas disponíveis, mas entrega ao agente apenas `consultar_processo`. Quando o agente usa a ferramenta, a resposta depende dos dados retornados por esse servidor e do texto produzido pelo Gemini. O limite `MCP_MODEL_CALL_LIMIT` controla chamadas ao modelo nessa execução; não é um limite de chamadas à ferramenta. A rota `/tools` continua usando a ferramenta local de demonstração.
+Essa rota usa o `hexalens-mcp`. Ele oferece `consultar_processo`; o adaptador lista as ferramentas do servidor e entrega ao agente apenas essa. Quando o agente a usa, a resposta combina os dados do servidor com o texto produzido pelo Gemini. O limite `MCP_MODEL_CALL_LIMIT` controla chamadas ao modelo, não à ferramenta. A rota `/tools` continua usando a ferramenta local de demonstração.
 
 ### Receber a resposta em streaming
 
@@ -107,7 +107,7 @@ flowchart LR
     MCPPort --> Active
     Port -. alternativa .-> SDK[GeminiAdapter: SDK direto]
     Active --> Gemini
-    Active --> MCP[Servidor MCP externo]
+    Active --> MCP[hexalens-mcp]
     SDK --> Gemini
 ```
 
