@@ -134,9 +134,3 @@ Os testes usam mocks, então não gastam cota do Gemini. O exemplo `python -m ex
 Entradas inválidas retornam HTTP `422`. Nas rotas comuns, indisponibilidade e limite do provedor retornam `503`; tempo limite retorna `504`. No streaming, essas falhas viram eventos `error` com os códigos `PROVIDER_UNAVAILABLE`, `PROVIDER_RATE_LIMIT` ou `PROVIDER_TIMEOUT`.
 
 Em `/mcp`, a ausência de `MCP_SERVICE_TOKEN` e as falhas de conexão MCP reconhecidas pelo adaptador retornam HTTP `503` com `{"code":"MCP_UNAVAILABLE","detail":"Servidor MCP indisponível."}`. Erros conhecidos do Gemini seguem os mesmos códigos HTTP das outras rotas comuns. A rota MCP não usa streaming.
-
-## Próximos passos
-
-Para virar uma aplicação documental completa, faltam ingestão de arquivos, extração de texto, busca de trechos, referências às fontes e dados reais para a ferramenta local de status. Antes de expor a API publicamente, também faltam autenticação de clientes, limite de uso por cliente e observabilidade.
-
-Licença: [MIT](LICENSE).
