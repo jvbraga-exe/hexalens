@@ -6,3 +6,6 @@ class LLMProviderTimeoutError(Exception):
 
 class LLMRateLimitError(Exception):
     pass
+
+class MCPServerUnavailableError(Exception):
+    pass

@@ -3,22 +3,18 @@
 - **Estado:** Aceito
 - **Data:** 2026-12-18
 
-## Contexto
+## Por quê
 
-A geração pode produzir texto incrementalmente. O consumidor precisa identificar trechos, término bem-sucedido e falhas ocorridas depois que a resposta HTTP começou.
+O cliente recebe a resposta aos poucos. Ele precisa saber quando terminou e quando deu erro.
 
 ## Decisão
 
-`POST /api/v1/llm/stream` usa `StreamingResponse` com `application/x-ndjson`. Cada linha contém um objeto JSON com `type`: `chunk` traz `content`, `done` marca sucesso e `error` traz `code`, `message` e `retryable`. Erros conhecidos são convertidos em evento `error` dentro do fluxo.
+`POST /api/v1/llm/stream` envia um JSON por linha (NDJSON). `chunk` traz texto, `done` indica sucesso e `error` traz código, mensagem e `retryable`.
 
-## Consequências
+## Efeito
 
-- Clientes podem processar cada linha sem esperar a resposta inteira.
-- Depois de iniciada a resposta, o status HTTP permanece 200 mesmo quando ocorre um erro do provedor. O cliente deve observar o evento terminal.
-- Uma conexão interrompida sem `done` ou `error` indica resultado incompleto.
-- O streaming cobre falhas conhecidas do provedor; exceções não mapeadas ainda dependem do comportamento padrão do servidor.
+O cliente pode ler cada linha assim que ela chega. Depois que a resposta começa, o HTTP pode continuar em `200` mesmo se o Gemini falhar. Por isso, o cliente precisa esperar `done` ou `error`. Se a conexão cair antes, a resposta ficou incompleta. Só os erros conhecidos viram eventos `error`.
 
-## Alternativas consideradas
+## Outras opções
 
-- Texto puro em chunks: formato menor, mas não transporta estados de conclusão e erro de forma inequívoca.
-- Server-Sent Events: adequado para eventos, mas NDJSON simplifica consumo por ferramentas de linha de comando e processamento de JSON por linha neste protótipo.
+Texto puro não separaria fim e erro. SSE também funcionaria; escolhemos NDJSON porque dá para ler uma linha por vez com ferramentas simples.

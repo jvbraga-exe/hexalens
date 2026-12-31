@@ -1,6 +1,6 @@
 # Registros de decisões arquiteturais
 
-Estes ADRs descrevem escolhas observáveis no código atual. Cada registro contém contexto, decisão, consequências e alternativas consideradas. Uma alteração futura pode substituir uma decisão por outro ADR; o histórico deve permanecer para explicar a evolução do projeto.
+Aqui ficam as decisões que explicam a arquitetura atual. Se alguma mudar, criamos outro ADR e guardamos o anterior como histórico.
 
 | Número | Título | Estado |
 | --- | --- | --- |
@@ -9,3 +9,4 @@ Estes ADRs descrevem escolhas observáveis no código atual. Cada registro cont�
 | [0003](0003-resposta-estruturada-e-contexto-explicito.md) | Resposta estruturada e contexto explícito | Aceito |
 | [0004](0004-streaming-ndjson.md) | Streaming em NDJSON | Aceito |
 | [0005](0005-ferramentas-permitidas-e-falhas-do-provedor.md) | Ferramentas permitidas e falhas do provedor | Aceito |
+| [0006](0006-agente-com-ferramenta-mcp-externa.md) | Agente com ferramenta MCP externa | Aceito |
