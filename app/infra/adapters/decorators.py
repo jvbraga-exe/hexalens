@@ -8,6 +8,10 @@ from app.modules.llm.exceptions import (
     LLMProviderTimeoutError
 )
 
+from httpx2 import ConnectError
+from app.modules.llm.exceptions import MCPServerUnavailableError
+
+
 from langchain_google_genai.chat_models import GoogleRateLimitError
 from app.modules.llm.exceptions import LLMRateLimitError
 
@@ -57,5 +61,21 @@ def handle_google_stream_errors(func):
             raise LLMProviderUnavailableError(
                 "O provedor de IA está indisponível."
             ) from error
+
+    return wrapper
+
+def handle_mcp_errors(func):
+    @wraps(func)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await func(*args, **kwargs)
+
+        except RuntimeError as exc:
+            if isinstance(exc.__cause__, ConnectError):
+                raise MCPServerUnavailableError(
+                    "Servidor MCP indisponível."
+                ) from exc
+
+            raise
 
     return wrapper

@@ -3,22 +3,18 @@
 - **Estado:** Aceito
 - **Data:** 2026-12-18
 
-## Contexto
+## Por quê
 
-O projeto explora formatos estruturados, chamadas de ferramentas e streaming. Há duas implementações de `LLMPort`: uma com `langchain-google-genai` e outra com o SDK `google-genai`.
+O projeto tem dois jeitos de chamar o Gemini: LangChain e o SDK direto. Precisamos escolher um para as rotas.
 
 ## Decisão
 
-O `lifespan` usa `LangChainAdapter` em produção local. Ele concentra as chamadas ao modelo, usa a saída estruturada de LangChain, faz o ciclo de ferramenta e traduz erros conhecidos. `GeminiAdapter` fica como implementação alternativa e exemplo de integração direta; não é selecionável por variável de ambiente nem usado pelas rotas atualmente.
+As rotas usam `LangChainAdapter`. Ele chama o modelo, lida com as ferramentas e traduz erros conhecidos. `GeminiAdapter` mostra como usar o SDK direto, mas nenhuma rota o usa hoje.
 
-## Consequências
+## Efeito
 
-- O serviço fica independente da biblioteca escolhida para falar com o Gemini.
-- O adaptador ativo usa `HTTP_TIMEOUT` e até três tentativas para chamadas ao provedor.
-- A dependência de LangChain aumenta a superfície de manutenção e a diferença entre adaptadores: o SDK direto ainda não implementa a mesma tradução de erros.
-- Trocar o adaptador ativo exige alterar a composição no `lifespan` e validar o comportamento dos endpoints.
+O serviço fica sem dependência direta de LangChain. O adaptador ativo usa `HTTP_TIMEOUT` e faz até três tentativas. Para passar a usar o SDK direto, precisamos mudar o `lifespan` e conferir as rotas, pois o tratamento de erros ainda é diferente.
 
-## Alternativas consideradas
+## Outras opções
 
-- Usar apenas o SDK direto: menos dependências, mas exigiria implementar e manter os mesmos fluxos de ferramentas e erros.
-- Seleção dinâmica de adaptador por configuração: prematura enquanto há somente um provedor ativo e nenhuma necessidade operacional de alternância.
+Usar só o SDK direto exigiria refazer os fluxos de ferramentas e erros. Também não precisamos escolher o adaptador por configuração neste momento.

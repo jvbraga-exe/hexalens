@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.modules.llm.exceptions import LLMProviderUnavailableError
 from app.modules.llm.exceptions import LLMProviderTimeoutError
 from app.modules.llm.exceptions import LLMRateLimitError
+from app.modules.llm.exceptions import MCPServerUnavailableError
 
 app = FastAPI(
     title="HexaLens",
@@ -48,6 +49,19 @@ async def rate_limit_handler(
         content={
             "code": "PROVIDER_RATE_LIMIT",
             "detail": "Limite de uso do provedor excedido."
+        }
+    )
+
+@app.exception_handler(MCPServerUnavailableError)
+async def mcp_unavailable_handler(
+    request: Request,
+    exc: MCPServerUnavailableError
+):
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={
+            "code": "MCP_UNAVAILABLE",
+            "detail": "Servidor MCP indisponível."
         }
     )
 

@@ -3,22 +3,18 @@
 - **Estado:** Aceito
 - **Data:** 2026-12-18
 
-## Contexto
+## Por quê
 
-O caso de uso inicial é responder perguntas sobre um texto fornecido pelo cliente. Uma resposta livre dificulta ao consumidor distinguir uma resposta encontrada no contexto de uma ausência de informação. Ainda não existe pipeline de ingestão ou busca de documentos.
+O cliente manda um texto e faz uma pergunta sobre ele. Precisamos mostrar quando a resposta não está no texto. Ainda não temos ingestão nem busca de documentos.
 
 ## Decisão
 
-`POST /api/v1/llm/ask` recebe `context` e `question`. O serviço monta um prompt que instrui o modelo a responder somente com base no contexto. O adaptador solicita e valida `AskDocumentResponse`, com `content: str` e `isFound: bool`. Os limites de comprimento são validados no esquema de entrada.
+`POST /api/v1/llm/ask` recebe `context` e `question`. Pedimos ao modelo que use só esse contexto. A resposta tem `content` e `isFound`, conforme `AskDocumentResponse`.
 
-## Consequências
+## Efeito
 
-- O contrato HTTP oferece um formato estável para o cliente.
-- O cliente é responsável por selecionar e enviar o contexto. Não existe recuperação automática nem citação de fontes.
-- A validação garante tipos e campos, mas não verifica se o texto gerado ou `isFound` correspondem ao documento. Isso exige avaliação adicional antes de usos sensíveis.
-- O limite de 20.000 caracteres controla o tamanho da entrada, mas não representa uma estimativa de tokens ou de custo.
+O cliente escolhe e envia o contexto. A API confere os campos da resposta, mas não verifica se o modelo acertou. O limite de 20.000 caracteres controla o tamanho do texto enviado; não mede tokens nem custo.
 
-## Alternativas consideradas
+## Outras opções
 
-- Resposta em texto livre: mais simples, porém sem sinal estruturado para ausência de resposta.
-- Implementar RAG antes do primeiro endpoint: adicionaria armazenamento, extração e busca além do objetivo deste protótipo.
+Uma resposta em texto livre não teria `isFound`. Para usar RAG, precisaríamos antes extrair, guardar e buscar documentos.

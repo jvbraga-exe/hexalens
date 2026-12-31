@@ -3,22 +3,18 @@
 - **Estado:** Aceito
 - **Data:** 2026-12-18
 
-## Contexto
+## Por quê
 
-As rotas precisam de geração simples, resposta estruturada, uso de ferramentas e streaming. Acoplar o serviço ao cliente concreto do Gemini dificultaria testes e a troca da integração. Criar um cliente a cada requisição também dispersaria a responsabilidade por seu encerramento.
+As rotas pedem coisas diferentes ao Gemini: texto, resposta estruturada, ferramentas e streaming. Queremos testar o serviço sem depender do cliente do Gemini.
 
 ## Decisão
 
-`LLMPort` define as quatro operações assíncronas necessárias ao serviço. `LLMService` depende desse contrato; as rotas obtêm o serviço pela injeção de dependências do FastAPI. O `lifespan` cria um único adaptador ativo por processo, armazena-o em `app.state.llm_provider` e o fecha ao encerrar a aplicação.
+`LLMPort` reúne essas quatro operações. As rotas recebem `LLMService` pelo FastAPI, e o serviço chama o adaptador por essa porta. O `lifespan` cria um adaptador por processo e o fecha quando a API encerra.
 
-## Consequências
+## Efeito
 
-- Testes substituem o provedor sem chamar a API externa.
-- A integração concreta pode mudar sem alterar a lógica das rotas ou do serviço, desde que implemente o contrato.
-- O estado em `app.state` é local a cada processo; múltiplos workers criam seus próprios clientes.
-- O contrato modela as necessidades atuais da aplicação, não todos os recursos de um SDK de LLM.
+Nos testes, colocamos um mock no lugar do adaptador. Se trocarmos a integração com o Gemini, o serviço continua igual. Cada processo mantém seu próprio cliente.
 
-## Alternativas consideradas
+## Outras opções
 
-- Instanciar o cliente diretamente em cada rota: menos componentes, mas duplicaria configuração e impediria isolamento simples nos testes.
-- Criar o cliente em cada requisição: ciclo de vida explícito por chamada, porém com custo e gestão repetidos.
+Criar o cliente dentro das rotas ou a cada requisição repetiria a configuração e o código de encerramento.

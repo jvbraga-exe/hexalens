@@ -6,6 +6,8 @@ from app.dependencies import get_llm_service
 from app.modules.llm.service import LLMService
 from app.modules.llm.schemas import AskDocumentRequest, AskDocumentResponse, AskWithToolsRequest, GenerateRequest, GenerateResponse
 from app.modules.llm.streaming import stream_ndjson
+from app.dependencies import get_mcp_service
+from app.modules.llm.mcp_service import MCPAgentService
 
 router = APIRouter(prefix="/llm", tags=["LLM"])
 
@@ -43,3 +45,16 @@ async def stream(
         stream_ndjson(chunks),
         media_type="application/x-ndjson"
     )
+
+
+
+@router.post("/mcp", response_model=GenerateResponse)
+async def ask_with_mcp(
+    body: AskWithToolsRequest,
+    service: Annotated[
+        MCPAgentService, Depends(get_mcp_service)
+    ]
+):
+    content = await service.ask(body.question)
+
+    return GenerateResponse(content=content)
